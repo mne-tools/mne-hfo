@@ -203,6 +203,28 @@ class LineLengthDetector(Detector):
 
     For post-processing, any events that overlap are considered to be the same.
 
+    Advantages of this detector include:
+
+    - It is simple to understand and implement, and computationally fast,
+      so it can be applied to long recordings.
+    - It requires no training data or labelled examples.
+    - Because line length increases with both amplitude and frequency, it
+      is sensitive to the short, high-amplitude, high-frequency activity
+      that characterizes HFOs.
+    - It has few parameters to configure.
+
+    Disadvantages include:
+
+    - It is sensitive to artifacts and noise, which can also produce large
+      line-length values and therefore false detections.
+    - Results depend on the choice of threshold and window size (and
+      overlap), which may need tuning for a given dataset.
+    - It does not separate activity in different frequency bands beyond
+      any filtering applied beforehand, so detections cannot be attributed
+      to a specific band from the line-length statistic alone.
+    - Nearby events may be merged, particularly when their windows
+      overlap in post-processing.
+
     References
     ----------
     .. footbibliography::

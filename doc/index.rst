@@ -23,6 +23,14 @@ In addition, we formulate the design of the package to be closely tied with ``sc
 ``mne-python``, and the ``BIDS`` data specification. These design choices make the
 algorithms easy to tune, easy to use, and the results easy to share.
 
+In the existing literature, HFOs are commonly divided by frequency into
+ripples (80-250 Hz) and fast ripples (250-500 Hz). These ranges are
+conventions rather than universal definitions: the exact frequency bands,
+amplitude or duration thresholds, and baseline criteria used to define an
+HFO can vary between studies and depend on the detector being used. Users
+should therefore check the definition and parameters of the specific
+detector they apply, and report them when sharing results.
+
 Python
 ------
 

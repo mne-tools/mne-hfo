@@ -23,6 +23,7 @@ from mne_hfo.sklearn import _make_ydf_sklearn
 from mne_hfo.utils import (
     apply_hilbert,
     apply_std,
+    compute_envelope,
     compute_hilbert,
     compute_line_length,
     compute_rms,
@@ -31,7 +32,7 @@ from mne_hfo.utils import (
 
 ACCEPTED_THRESHOLD_METHODS = ["std", "hilbert"]
 ACCEPTED_MERGE_METHODS = ["time-windows", "freq-bands"]
-ACCEPTED_HFO_METHODS = ["line_length", "rms", "hilbert"]
+ACCEPTED_HFO_METHODS = ["line_length", "rms", "hilbert", "envelope"]
 
 
 class Detector(BaseEstimator):
@@ -580,6 +581,8 @@ class Detector(BaseEstimator):
 
         if method == "rms":
             hfo_detect_func = compute_rms
+        elif method == "envelope":
+            hfo_detect_func = compute_envelope
         elif method == "line_length":
             hfo_detect_func = compute_line_length
 

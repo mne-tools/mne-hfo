@@ -31,6 +31,7 @@ Detailed list of changes
 Enhancements
 ^^^^^^^^^^^^
 
+- The base ``Detector`` class now provides a generic ``_find_baseline`` method (median + MAD by default, or mean + std) for shared baseline estimation, by Shivanshu (:pr:`62`)
 - All detectors now use ``mne.Annotations`` under the hood to create dataframe ``sfreq``, by `Adam Li`_ (:pr:`49`)
 
 API changes

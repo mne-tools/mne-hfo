@@ -161,6 +161,37 @@ class Detector(BaseEstimator):
             "Private function that computes the HFOs " "needs to be implemented."
         )
 
+    def _find_baseline(self, statistic, method="median_mad", axis=-1):
+        """Estimate a generic baseline center and scale.
+
+        ``median_mad`` (default) uses the median and the median
+        absolute deviation rescaled by 1.4826, which estimates the
+        standard deviation for Gaussian data. ``mean_std`` uses the
+        mean and standard deviation. Returns ``(center, scale)``
+        with ``axis`` removed, so a threshold can be formed as
+        ``center + k * scale``.
+        """
+        values = np.asarray(statistic, dtype=float)
+        if values.size == 0:
+            raise ValueError("statistic must not be empty")
+        if method == "median_mad":
+            center = np.median(values, axis=axis, keepdims=True)
+            scale = 1.4826 * np.median(
+                np.abs(values - center), axis=axis, keepdims=True
+            )
+        elif method == "mean_std":
+            center = np.mean(values, axis=axis, keepdims=True)
+            scale = np.std(values, axis=axis, keepdims=True)
+        else:
+            raise ValueError(
+                "method must be 'median_mad' or 'mean_std', "
+                f"got {method!r}"
+            )
+        return (
+            np.squeeze(center, axis=axis),
+            np.squeeze(scale, axis=axis),
+        )
+
     def _compute_n_wins(self, win_size, step_size, n_times):
         n_windows = int(np.ceil((n_times - win_size) / step_size)) + 1
         return n_windows

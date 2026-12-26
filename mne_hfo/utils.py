@@ -223,13 +223,16 @@ def compute_rms(signal, win_size=6):
     return np.sqrt(np.convolve(aux, window, "same"))
 
 
-def compute_envelope(X):
+def compute_envelope(X, win_size=None):
     """Compute the envelope of a signal using the Hilbert transform.
 
     Parameters
     ----------
     X : array-like, shape (..., n_samples)
         The signal. The envelope is computed along the last axis.
+    win_size : int | None
+        If given and greater than 1, smooth the envelope with a
+        moving-average window of this many samples.
 
     Returns
     -------
@@ -237,7 +240,13 @@ def compute_envelope(X):
         The amplitude envelope, i.e. the absolute value of the
         analytic signal obtained via the Hilbert transform.
     """
-    return np.abs(hilbert(np.asarray(X, dtype=float), axis=-1))
+    envelope = np.abs(hilbert(np.asarray(X, dtype=float), axis=-1))
+    if win_size is not None and win_size > 1:
+        kernel = np.ones(win_size) / win_size
+        envelope = np.apply_along_axis(
+            lambda m: np.convolve(m, kernel, mode="same"), -1, envelope
+        )
+    return envelope
 
 
 def compute_line_length(signal, win_size=6):

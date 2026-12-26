@@ -108,6 +108,35 @@ def test_detect_hfo_rms(create_testing_eeg_data, benchmark):
         assert (onset + duration) * raw.info["sfreq"] == exp_val[1]
 
 
+
+def test_rms_detector_envelope_metric(create_testing_eeg_data):
+    """Test RMSDetector with envelope metric and validation."""
+    from mne_hfo.utils import compute_envelope
+
+    t = np.arange(1000) / 1000.0
+    envelope = compute_envelope(2 * np.sin(2 * np.pi * 50 * t))
+    assert envelope.shape == (1000,)
+    assert np.allclose(envelope[100:-100], 2, atol=0.1)
+    with pytest.raises(ValueError, match="not an acceptable"):
+        RMSDetector(metric="invalid")
+    data, _ = create_testing_eeg_data
+    fs = 5000
+    b, a = butter(3, [80 / (fs / 2), 600 / (fs / 2)], "bandpass")
+    filt_data = filtfilt(b, a, data)[np.newaxis, :]
+    info = create_info(sfreq=fs, ch_names=["a"], ch_types="seeg")
+    raw = RawArray(filt_data, info=info)
+    detector = RMSDetector(
+        sfreq=fs,
+        win_size=int((1 / 80) * fs),
+        filter_band=None,
+        metric="envelope",
+        n_jobs=1,
+    )
+    detector.fit(raw)
+    assert detector.metric == "envelope"
+    assert len(detector.hfo_annotations) > 0
+
+
 @pytest.mark.skip(reason="Not as sensitive, need to investigate why")
 def test_detect_hfo_hilbert(create_testing_eeg_data, benchmark):
     """Test HilbertDetector with simulated HFO.

@@ -306,6 +306,10 @@ class RMSDetector(Detector):
     filter_band : tuple(float, float)
         Low cut-off frequency at index 0 and high cut-off frequency
         at index 1. The default is ``(100, 500)``.
+    metric : str
+        Metric to compute in each sliding window: ``"rms"`` (default)
+        for root mean square, or ``"envelope"`` for the amplitude
+        envelope of the filtered signal via the Hilbert transform.
     scoring_func : str
         The scoring function to apply when trying to match HFOs with
         a different dataset, such as manual annotations.
@@ -329,16 +333,23 @@ class RMSDetector(Detector):
         overlap: float = 0.25,
         sfreq=None,
         filter_band: Tuple[int, int] = (100, 500),
+        metric: str = "rms",
         scoring_func="f1",
         n_jobs: int = -1,
         hfo_name: str = "hfo",
         verbose: bool = False,
     ):
+        if metric not in ("rms", "envelope"):
+            raise ValueError(
+                f"Metric {metric} is not an acceptable parameter. "
+                "Please use one of ('rms', 'envelope')"
+            )
         super(RMSDetector, self).__init__(
             threshold, win_size, overlap, scoring_func, n_jobs=n_jobs, verbose=verbose
         )
 
         # hyperparameters
+        self.metric = metric
         self.filter_band = filter_band
         self.sfreq = sfreq
         self.hfo_name = hfo_name
@@ -372,7 +383,7 @@ class RMSDetector(Detector):
                 verbose=self.verbose,
             )
 
-        hfo_event_arr = self._compute_sliding_window_detection(X, method="rms")
+        hfo_event_arr = self._compute_sliding_window_detection(X, method=self.metric)
 
         # reshape array to be n_wins x n_bands (i.e. 1)
         n_windows = self._compute_n_wins(self.win_size, self.step_size, self.n_times)

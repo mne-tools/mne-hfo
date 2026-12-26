@@ -223,6 +223,23 @@ def compute_rms(signal, win_size=6):
     return np.sqrt(np.convolve(aux, window, "same"))
 
 
+def compute_envelope(X):
+    """Compute the envelope of a signal using the Hilbert transform.
+
+    Parameters
+    ----------
+    X : array-like, shape (..., n_samples)
+        The signal. The envelope is computed along the last axis.
+
+    Returns
+    -------
+    envelope : ndarray, shape (..., n_samples)
+        The amplitude envelope, i.e. the absolute value of the
+        analytic signal obtained via the Hilbert transform.
+    """
+    return np.abs(hilbert(np.asarray(X, dtype=float), axis=-1))
+
+
 def compute_line_length(signal, win_size=6):
     """Calculate line length.
 
